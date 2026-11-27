@@ -70,7 +70,9 @@ void AGP3FPSGameMode::HandleStartingNewPlayer_Implementation(
 
     // 親クラスがスポーン処理に進む前に、TeamId を確定させる。
     Super::HandleStartingNewPlayer_Implementation(NewPlayer);
+}
     AActor* AGP3FPSGameMode::FindPlayerStart_Implementation(
+
         AController * Player, const FString & IncomingName)
     {
         const auto* PlayerState =
@@ -99,4 +101,3 @@ void AGP3FPSGameMode::HandleStartingNewPlayer_Implementation(
         // チーム確定前の呼び出しや、タグの設定漏れでは標準の地点選択を使う。
         return Super::FindPlayerStart_Implementation(Player, IncomingName);
     }
-}

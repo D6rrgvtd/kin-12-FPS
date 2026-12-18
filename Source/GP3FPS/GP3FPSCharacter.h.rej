@@ -1,0 +1,16 @@
+diff a/Source/GP3FPS/GP3FPSCharacter.h b/Source/GP3FPS/GP3FPSCharacter.h	(rejected hunks)
+@@ -59,6 +59,14 @@ public:
+ 	UFUNCTION(Server, Reliable)
+ 	void ServerFire();
+ 
++	// ダメージを受ける
++	virtual float TakeDamage(
++		float DamageAmount,
++		struct FDamageEvent const& DamageEvent,
++		AController* EventInstigator,
++		AActor* DamageCauser
++	) override;
++
+ protected:
+ 	/** Called for movement input */
+ 	void Move(const FInputActionValue& Value);

@@ -81,5 +81,11 @@ private:
 
 	UFUNCTION()
 	void OnRep_CurrentWeapon();
+
+	UPROPERTY(ReplicatedUsing = OnRep_Health)
+	float Health = 100.0f;
+
+	UFUNCTION()
+	void OnRep_Health();
 };
 

@@ -6,6 +6,7 @@
 #include "Engine/GameInstance.h"
 #include "OnlineSubsystem.h"
 #include "Interfaces/OnlineIdentityInterface.h"
+#include "SessionGameMode.h"
 
 
 bool USessionMenuWidget::CreateRoom(FString RoomName)

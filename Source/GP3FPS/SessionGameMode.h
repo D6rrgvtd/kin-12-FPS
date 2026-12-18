@@ -16,7 +16,7 @@ class GP3FPS_API ASessionGameMode : public AGameModeBase
 
 public:
 	static constexpr int MaxPlayers = 4;
-
+	void ScheduleRespawn(AController* DeadController);
 	// コンストラクタ
 	ASessionGameMode();
 

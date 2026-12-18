@@ -13,6 +13,10 @@
 #include "Net/UnrealNetwork.h"
 #include "GP3FPSWeaponComponent.h"
 #include "GP3FPSPickUpComponent.h"
+#include "GP3FPSGameMode.h"
+#include "SessionGameMode.h" 
+#include "Kismet/KismetSystemLibrary.h"
+
 
 DEFINE_LOG_CATEGORY(LogTemplateCharacter);
 
@@ -157,4 +161,95 @@ void AGP3FPSCharacter::OnRep_CurrentWeapon()
 		// 既存のBlueprintの装備・アニメーション設定を実行する。
 		Pickup->OnPickUp.Broadcast(this);
 	}
+}
+
+void AGP3FPSCharacter::OnRep_Health()
+{
+	// 体力が同期されたときの処理（空でもビルドは通ります）
+}
+
+float AGP3FPSCharacter::TakeDamage(
+	float DamageAmount, const FDamageEvent& DamageEvent,
+	AController* EventInstigator, AActor* DamageCauser)
+{
+	if (!HasAuthority() || DamageAmount <= 0.0f || Health <= 0.0f)
+	{
+		return 0.0f;
+	}
+
+	const float AppliedDamage = FMath::Min(Health, DamageAmount);
+	Health -= AppliedDamage;
+
+	FString Message = FString::Printf(TEXT("[Server] %s HP: %.0f"), *GetName(), Health);
+	UKismetSystemLibrary::PrintString(this, Message, true, true, FColor::Red, 4.f, TEXT("None"));
+
+	if (Health <= 0.0f)
+	{
+		Die();
+	}
+	return AppliedDamage;
+}
+
+void AGP3FPSCharacter::Die()
+{
+	// 古い Pawn との関連を切る前に退避する。
+	AController* DeadController = GetController();
+
+	// 武器を出したときに、自分が拾い直さないようにする。
+	SetActorEnableCollision(false);
+
+	// 武器を落とす
+	if (IsValid(CurrentWeapon))
+	{
+		DropCurrentWeapon();
+	}
+
+	DetachFromControllerPendingDestroy();
+
+	// 同じ Controller でリスポーン
+	if (IsValid(DeadController))
+	{
+		if(ASessionGameMode * GM = GetWorld()->GetAuthGameMode<ASessionGameMode>())
+		{
+			GM->ScheduleRespawn(GetController());
+		}
+	}
+
+	Destroy();
+}
+
+
+void AGP3FPSCharacter::DropCurrentWeapon()
+{
+	if (!HasAuthority() || !IsValid(CurrentWeapon))
+	{
+		return;
+	}
+
+	// 武器コンポーネントを持っている BP_PickUp_Rifle の Actor。
+	AActor* EquippedActor = CurrentWeapon->GetOwner();
+	CurrentWeapon = nullptr;
+
+	if (!IsValid(EquippedActor))
+	{
+		return;
+	}
+
+	// 死亡位置に置く
+	const FVector DropLocation = GetActorLocation();
+	const FRotator DropRotation(0.0f, GetActorRotation().Yaw, 0.0f);
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride =
+		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	AActor* DroppedActor = GetWorld()->SpawnActor<AActor>(
+		EquippedActor->GetClass(), DropLocation, DropRotation, SpawnParams);
+
+	if (!DroppedActor)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Failed to spawn dropped weapon"));
+	}
+
+	EquippedActor->Destroy();
 }

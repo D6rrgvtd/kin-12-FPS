@@ -56,6 +56,9 @@ public:
 	// 武器を持たせる
 	bool TryClaimWeapon(UGP3FPSWeaponComponent* Weapon);
 
+	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
+
+
 protected:
 	/** Called for movement input */
 	void Move(const FInputActionValue& Value);
@@ -87,5 +90,9 @@ private:
 
 	UFUNCTION()
 	void OnRep_Health();
+
+	void Die();
+	
+	void DropCurrentWeapon();
 };
 

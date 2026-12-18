@@ -74,3 +74,29 @@ void ASessionGameMode::TryStartIfReady()
             }, 0.1f, false);
     }
 }
+
+// 修正前：void AGP3FPSGameMode::ScheduleRespawn(AController* DeadController)
+void ASessionGameMode::ScheduleRespawn(AController* DeadController)
+
+{
+    if (!IsValid(DeadController))
+    {
+        return;
+    }
+
+    const TWeakObjectPtr<AController> WeakController(DeadController);
+
+    // プレイヤーをリスタートさせる処理のデリゲート
+    FTimerDelegate Respawn = FTimerDelegate::CreateWeakLambda(
+        this, [this, WeakController]()
+        {
+            AController* Controller = WeakController.Get();
+            if (Controller && !Controller->GetPawn())
+            {
+                RestartPlayer(Controller);
+            }
+        });
+
+    FTimerHandle TimerHandle;
+    GetWorldTimerManager().SetTimer(TimerHandle, Respawn, 2.0f, false);
+}

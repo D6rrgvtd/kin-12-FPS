@@ -25,6 +25,10 @@ class AGP3FPSProjectile : public AActor
 public:
 	AGP3FPSProjectile();
 
+	// Å• Ç±Ç±Çí«â¡ÇµÇ‹ÇµÇΩÅiêÆêîå^Ç»ÇÁ int32 power = 10; Ç»Ç«Ç…ïœçXÇµÇƒÇ≠ÇæÇ≥Ç¢Åj
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Projectile)
+	float power = 10.0f;
+
 	/** called when projectile hits something */
 	UFUNCTION()
 	void OnHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
@@ -34,4 +38,3 @@ public:
 	/** Returns ProjectileMovement subobject **/
 	UProjectileMovementComponent* GetProjectileMovement() const { return ProjectileMovement; }
 };
-
